@@ -60,7 +60,9 @@ const hide = (id) => { $(id).hidden = true; };
 
 // ------------------------------------------------------------------ boot
 const config = await fetch(`${API}/config`).then((r) => r.json());
-const sb = supabase.createClient(config.supabase_url, config.publishable_key);
+const sb = supabase.createClient(config.supabase_url, config.publishable_key, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 const state = { me: null, files: [], nearby: null, peers: [], inbox: [], prompted: new Set(), history: [], tab: 'inbox' };
 
 async function token() { const { data: { session } } = await sb.auth.getSession(); return session?.access_token || null; }
@@ -105,8 +107,9 @@ async function route(session) {
   await takeSharedFiles();
 }
 function showBootError(error) {
-  $('signin').hidden = false; $('home').hidden = true;
-  $('loginMsg').textContent = 'Could not open your Share dashboard. Please try signing in again.';
+  // A transient API failure does not invalidate a stored authentication session.
+  $('loginMsg').textContent = 'Could not open your Share dashboard. Check your connection and reload.';
+  toast('Could not load your dashboard. Check your connection and reload.', 6000);
   console.error('Share dashboard initialization failed', error?.message);
 }
 route((await sb.auth.getSession()).data.session).catch(showBootError);
