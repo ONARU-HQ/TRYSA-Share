@@ -86,7 +86,7 @@ async function mirrorToken(session) {
   } catch { /* storage unavailable (private mode) */ }
 }
 
-sb.auth.onAuthStateChange((_e, session) => { mirrorToken(session); route(session); });
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => { mirrorToken(session); route(session).catch(showBootError); }, 0); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/share/sw.js', { scope: '/share/' }).catch(() => {});
 navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'inbox') refreshInbox(true); });
 
@@ -95,14 +95,21 @@ async function route(session) {
   $('signin').hidden = !!session; $('home').hidden = !session;
   if (!session || booted) return;
   booted = true;
-  const me = await api('me'); state.me = me.person; config.push_public_key ||= me.push_public_key;
+  let me;
+  try { me = await api('me'); } catch (error) { booted = false; throw error; }
+  state.me = me.person; config.push_public_key ||= me.push_public_key;
   paintAvatar($('meBtn'), state.me);
   startNearby();
   refreshInbox(true); refreshHistory();
   setInterval(() => refreshInbox(true), 15000);
   await takeSharedFiles();
 }
-route((await sb.auth.getSession()).data.session);
+function showBootError(error) {
+  $('signin').hidden = false; $('home').hidden = true;
+  $('loginMsg').textContent = 'Could not open your Share dashboard. Please try signing in again.';
+  console.error('Share dashboard initialization failed', error?.message);
+}
+route((await sb.auth.getSession()).data.session).catch(showBootError);
 
 // Sign-in link from our Resend email: exchange the one-time token hash for a session.
 {
