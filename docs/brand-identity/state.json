@@ -1,0 +1,25 @@
+{
+  "session": "TRYSA-Share-2026-12",
+  "outputPath": "docs/brand-identity",
+  "completedModules": [
+    "10_purpose-why.md",
+    "20_positioning.md",
+    "30_audience-niche.md",
+    "40_personality-archetype.md",
+    "50_voice-tone.md",
+    "60_narrative-story.md",
+    "70_founder-tension.md",
+    "90_SYNTHESIS.md"
+  ],
+  "inProgressModule": null,
+  "nextModule": null,
+  "participants": [],
+  "sources": [
+    "https://github.com/ONARU-HQ/TRYSA-Share/blob/2859a6f37468762f73b1d2d9521154dea8418152/README.md"
+  ],
+  "notes": [
+    "Written modules complete. Editorial proposals pending owner review.",
+    "What does a recipient see after access ends?"
+  ],
+  "lastUpdated": "2026-12-22T09:41:48Z"
+}
